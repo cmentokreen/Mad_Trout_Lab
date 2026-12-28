@@ -251,7 +251,7 @@ def draw_map_pin(draw: ImageDraw.ImageDraw, x: float, y: float, label: str, subl
     if alpha <= 0.02:
         return
     a_main = int(242 * alpha)
-    a_bg = int(148 * alpha)
+    a_bg = int(215 * alpha)
 
     # Pin minimalista en gota invertida sobre (x, y)
     pin_h = 48.0 * s
@@ -338,7 +338,7 @@ def draw_hydraulic_vector_field(draw: ImageDraw.ImageDraw, rx, ry, w: int, h: in
             draw.polygon([(x, y1 + 2 * s), (x - aw, y1 - ah), (x + aw, y1 - ah)], fill=(*rgb, a_vec))
 
     # 3. Remolino/Eddy hidráulico curvo detrás de la roca sumergida (colchón de baja energía)
-    ex, ey = rx(0.66), ry(0.49)
+    ex, ey = (rx(0.68), ry(0.43)) if h >= w else (rx(0.66), ry(0.49))
     er = 28.0 * s
     a_eddy = int(165 * alpha)
     ang0 = (t * 1.4) % (2 * math.pi)
@@ -443,7 +443,7 @@ def draw_cast_distance_arc(draw: ImageDraw.ImageDraw, line_draw: ImageDraw.Image
         line_draw.line([pts[k], pts[k + 1]], fill=(238, 220, 168, a_line), width=max(1, int(round(1.8 * s))))
 
     # Etiqueta compacta sobre el extremo del arco, por encima del pin BOULDER
-    mx, my = x1 - 90 * s, y1 - 50 * s
+    mx, my = x1 - 90 * s, y1 - (100 if draw.im.size[1] >= draw.im.size[0] else 50) * s
     lbl = f"CAST · {CAST_DISTANCE} · illustrative"
     font = load_font(17 * s, weight="bold")
     bb = draw.textbbox((0, 0), lbl, font=font)
@@ -512,14 +512,14 @@ def composite_frame(job):
                     udraw.line([(px, py), (px, py - sy * br)], fill=(232, 206, 140, ca), width=max(1, int(round(1.6 * s))))
 
             # Etiqueta discreta de equipo / auspicio sobre la zona de subtítulos
-            gf = load_font(16 * s, weight="regular")
+            gf = load_font(28 * s, weight="regular")
             gtxt = f"SETUP · {ROD_PLACEMENT}"
             gbb = udraw.textbbox((0, 0), gtxt, font=gf)
             gw, gh = gbb[2] - gbb[0], gbb[3] - gbb[1]
             gy = int(h * (0.74 if is_v else 0.76))
             udraw.rounded_rectangle([w // 2 - gw // 2 - int(16 * s), gy - int(7 * s), w // 2 + gw // 2 + int(16 * s), gy + gh + int(8 * s)],
                                     radius=int(round(6 * s)), fill=(6, 14, 18, int(130 * s1_a)), outline=(232, 206, 140, int(90 * s1_a)), width=1)
-            udraw.text((w // 2 - gw // 2, gy), gtxt, font=gf, fill=(236, 232, 214, int(225 * s1_a)))
+            udraw.text((w // 2 - gw // 2, gy - gbb[1]), gtxt, font=gf, fill=(236, 232, 214, int(225 * s1_a)))
 
     # ==========================================================
     # SHOT 2: RÍO PATAGÓNICO AÉREO + HIDRÁULICA + CAÑA + DRAG/MEND
@@ -533,10 +533,10 @@ def composite_frame(job):
 
         # Pines minimalistas de hitos hidrológicos sobre el río real
         pin_boulder_a = s2_env * smoothstep(s1_end + 0.35, s1_end + 0.90, t) * (1.0 - 0.45 * smoothstep(EV["mend_start"], EV["mend_peak"], t))
-        draw_map_pin(udraw, rx(0.61), ry(0.45), "BOULDER", "Velocity Shelter", (232, 206, 140), pin_boulder_a, "left", s)
+        draw_map_pin(udraw, *((rx(0.68), ry(0.375)) if is_v else (rx(0.61), ry(0.45))), "BOULDER", "Velocity Shelter", (232, 206, 140), pin_boulder_a, "left", s)
 
         pin_lie_a = s2_env * smoothstep(s1_end + 0.95, s1_end + 1.50, t)
-        draw_map_pin(udraw, rx(0.73), ry(0.56), "HOLDING LIE", "0.4 m/s · Low Energy · illustrative", (112, 230, 186), pin_lie_a, "left", s,
+        draw_map_pin(udraw, *((rx(0.72), ry(0.47)) if is_v else (rx(0.73), ry(0.56))), "HOLDING LIE", "0.4 m/s · Low Energy · illustrative", (112, 230, 186), pin_lie_a, "left", s,
                      body=1.0 - smoothstep(EV["mend_start"], EV["mend_start"] + 0.35, t))
 
         # Cartela de hidráulica (Beat 2)
@@ -582,7 +582,7 @@ def composite_frame(job):
             # Etiqueta discreta de equipo/auspicio junto a la caña (durante el lance)
             gear_a = cast_vis * smoothstep(EV["cast_start"], EV["cast_start"] + 0.5, t) * (1.0 - smoothstep(EV["mend_start"], EV["mend_start"] + 0.6, t))
             if gear_a > 0.02:
-                gf = load_font(14 * s, weight="regular")
+                gf = load_font(28 * s, weight="regular")
                 gtxt = ROD_PLACEMENT
                 gbb = udraw.textbbox((0, 0), gtxt, font=gf)
                 gw, gh = gbb[2] - gbb[0], gbb[3] - gbb[1]
@@ -590,7 +590,7 @@ def composite_frame(job):
                 gy = int(ry(0.785))
                 udraw.rounded_rectangle([gx - int(8*s), gy - int(5*s), gx + gw + int(10*s), gy + gh + int(6*s)],
                                         radius=int(round(5 * s)), fill=(6, 14, 18, int(145 * gear_a)))
-                udraw.text((gx, gy - 1), gtxt, font=gf, fill=(232, 206, 140, int(230 * gear_a)))
+                udraw.text((gx, gy - gbb[1]), gtxt, font=gf, fill=(232, 206, 140, int(230 * gear_a)))
 
             # Arco de distancia de lance "CAST · 6.2 m" justo al posarse la mosca
             dist_a = cast_vis * smoothstep(EV["fly_drop"] - 0.10, EV["fly_drop"] + 0.25, t) * (1.0 - smoothstep(EV["fly_drop"] + 2.0, EV["fly_drop"] + 2.6, t))

@@ -39,6 +39,9 @@ SHOT_CONFIG = {
         "real_env": "SHOT2_REAL_VIDEO",
         "seed": int(os.environ.get("SEED_SHOT2", "2026")),
         "slowmo": 1.35,
+        "brightness": 0.02,
+        "gamma": 1.05,
+        "vignette": "PI/7",
         "prompt": (
             "Static top-down drone cinematography of a crystal-clear Patagonian mountain trout river flowing downward from top to bottom, "
             "BBC Earth nature documentary film style, shot on RED V-Raptor with polarizing filter. "
@@ -88,16 +91,17 @@ def build_xfade_chain(n_copies: int, step: float, fade: float):
         prev = out_lbl
     return ";".join(fc), prev
 
-def grade_and_fit(src_path: str, out_path: str, target_dur: float, slowmo: float):
+def grade_and_fit(src_path: str, out_path: str, target_dur: float, slowmo: float,
+                  brightness: float = -0.03, gamma: float = 0.95, vignette: str = "PI/5"):
     tmp = out_path.replace(".mp4", "_tmp.mp4")
     vf = [
         f"setpts={slowmo:.2f}*PTS",
         f"framerate=fps={FPS}",
         f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase:flags=lanczos",
         f"crop={WIDTH}:{HEIGHT}",
-        "eq=contrast=1.07:brightness=-0.03:saturation=0.94:gamma=0.95",
+        f"eq=contrast=1.07:brightness={brightness}:saturation=0.94:gamma={gamma}",
         "colorbalance=rs=-0.025:gs=0.01:bs=0.035:rm=-0.015:gm=0.008:bm=0.018",
-        "vignette=angle=PI/5",
+        f"vignette=angle={vignette}",
         "noise=alls=3:allf=t+u",
     ]
     subprocess.run([
@@ -199,7 +203,8 @@ def main():
         target_d = float(SHOTS[sname]["duration"]) + extra
         slowmo = 1.0 if (real_path and os.path.exists(real_path)) else cfg["slowmo"]
         print(f"[GRADE] Preparando {sname} ({target_d:.2f}s)...", flush=True)
-        grade_and_fit(src, cfg["prepared"], target_d, slowmo)
+        look = {k: cfg[k] for k in ("brightness", "gamma", "vignette") if k in cfg}
+        grade_and_fit(src, cfg["prepared"], target_d, slowmo, **look)
         prepped.append(cfg["prepared"])
 
     master_bg = f"build/master_bg_v2_{ASPECT}.mp4"
