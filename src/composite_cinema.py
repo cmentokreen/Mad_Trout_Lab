@@ -215,17 +215,18 @@ def draw_editorial_callout(overlay: Image.Image, x: int, y: int, title: str, sub
     if alpha <= 0.02:
         return
     draw = ImageDraw.Draw(overlay, "RGBA")
-    f_title = load_font((29 if is_vertical else 26) * s, weight="bold")
-    f_sub = load_font(30 * s, weight="light")
+    f_title = load_font(40 * s, weight="bold")
+    f_sub = load_font(30 * s, weight="regular")
 
     tb = draw.textbbox((0, 0), title, font=f_title)
     sb = draw.textbbox((0, 0), subtitle, font=f_sub)
     tw, th = tb[2] - tb[0], tb[3] - tb[1]
     sw, sh = sb[2] - sb[0], sb[3] - sb[1]
 
-    pad_x, pad_y = int(round(24 * s)), int(round(14 * s))
+    pad_x, pad_y = int(round(24 * s)), int(round(18 * s))
+    gap = int(round(14 * s))
     box_w = max(tw, sw) + pad_x * 2 + int(round(14 * s))
-    box_h = th + sh + pad_y * 2 + int(round(10 * s))
+    box_h = th + sh + pad_y * 2 + gap
     bx = int(x - box_w / 2)
     by = int(y - box_h / 2)
 
@@ -234,19 +235,23 @@ def draw_editorial_callout(overlay: Image.Image, x: int, y: int, title: str, sub
     bar_pad = int(round(12 * s))
     draw.rectangle([bar_x, by + bar_pad, bar_x + max(3, int(round(3 * s))), by + box_h - bar_pad], fill=(*accent_rgb, int(240 * alpha)))
     tx = bx + int(round(28 * s))
-    draw.text((tx, by + pad_y - 2), title, font=f_title, fill=(246, 249, 250, int(246 * alpha)))
-    draw.text((tx, by + pad_y + th + int(round(8 * s))), subtitle, font=f_sub, fill=(212, 226, 230, int(218 * alpha)))
+    draw.text((tx, by + pad_y - tb[1]), title, font=f_title, fill=(246, 249, 250, int(246 * alpha)))
+    draw.text((tx, by + pad_y + th + gap - sb[1]), subtitle, font=f_sub, fill=(212, 226, 230, int(218 * alpha)))
 
-def draw_map_pin(draw: ImageDraw.ImageDraw, x: float, y: float, label: str, sublabel: str, accent_rgb, alpha: float, side: str, s: float):
+def draw_map_pin(draw: ImageDraw.ImageDraw, x: float, y: float, label: str, sublabel: str, accent_rgb, alpha: float, side: str, s: float, body: float = 1.0):
     """Pin vectorial minimalista estilo mapa científico/documental (reemplaza emojis toscos)."""
+    if alpha <= 0.02:
+        return
+    # Anillo de anclaje en la superficie del agua
+    r0 = 11.0 * s
+    draw.ellipse([x - r0, y - r0, x + r0, y + r0], outline=(*accent_rgb, int(190 * alpha)), width=max(1, int(round(1.8 * s))))
+
+    # body < 1 desvanece gota y caja; el anillo en el agua se mantiene
+    alpha *= body
     if alpha <= 0.02:
         return
     a_main = int(242 * alpha)
     a_bg = int(148 * alpha)
-
-    # Anillo de anclaje en la superficie del agua
-    r0 = 11.0 * s
-    draw.ellipse([x - r0, y - r0, x + r0, y + r0], outline=(*accent_rgb, int(190 * alpha)), width=max(1, int(round(1.8 * s))))
 
     # Pin minimalista en gota invertida sobre (x, y)
     pin_h = 48.0 * s
@@ -416,7 +421,7 @@ def draw_realistic_fly_rod(crisp_draw: ImageDraw.ImageDraw, glow_draw: ImageDraw
         ry_c = gy + ny * (gw + gr * 0.75)
         crisp_draw.ellipse([rx_c - gr, ry_c - gr, rx_c + gr, ry_c + gr], outline=(215, 224, 228, int(225 * alpha)), width=max(1, int(round(1.8 * s))))
 
-def draw_cast_distance_arc(draw: ImageDraw.ImageDraw, rod_pt, fly_pt, alpha: float, s: float):
+def draw_cast_distance_arc(draw: ImageDraw.ImageDraw, line_draw: ImageDraw.ImageDraw, rod_pt, fly_pt, alpha: float, s: float):
     """Arco limpio de medición técnica (ej. CAST · 6.2 m) al caer la mosca."""
     if alpha <= 0.02:
         return
@@ -435,10 +440,10 @@ def draw_cast_distance_arc(draw: ImageDraw.ImageDraw, rod_pt, fly_pt, alpha: flo
 
     a_line = int(175 * alpha)
     for k in range(0, len(pts) - 1, 2):
-        draw.line([pts[k], pts[k + 1]], fill=(238, 220, 168, a_line), width=max(1, int(round(1.8 * s))))
+        line_draw.line([pts[k], pts[k + 1]], fill=(238, 220, 168, a_line), width=max(1, int(round(1.8 * s))))
 
-    # Etiqueta compacta sobre el punto medio del arco
-    mx, my = pts[len(pts) // 2]
+    # Etiqueta compacta sobre el extremo del arco, por encima del pin BOULDER
+    mx, my = x1 - 90 * s, y1 - 50 * s
     lbl = f"CAST · {CAST_DISTANCE} · illustrative"
     font = load_font(17 * s, weight="bold")
     bb = draw.textbbox((0, 0), lbl, font=font)
@@ -531,7 +536,8 @@ def composite_frame(job):
         draw_map_pin(udraw, rx(0.61), ry(0.45), "BOULDER", "Velocity Shelter", (232, 206, 140), pin_boulder_a, "left", s)
 
         pin_lie_a = s2_env * smoothstep(s1_end + 0.95, s1_end + 1.50, t)
-        draw_map_pin(udraw, rx(0.73), ry(0.56), "HOLDING LIE", "0.4 m/s · Low Energy · illustrative", (112, 230, 186), pin_lie_a, "left", s)
+        draw_map_pin(udraw, rx(0.73), ry(0.56), "HOLDING LIE", "0.4 m/s · Low Energy · illustrative", (112, 230, 186), pin_lie_a, "left", s,
+                     body=1.0 - smoothstep(EV["mend_start"], EV["mend_start"] + 0.35, t))
 
         # Cartela de hidráulica (Beat 2)
         hyd_card_a = s2_env * smoothstep(s1_end + 0.25, s1_end + 0.70, t) * (1.0 - smoothstep(EV["cast_start"] - 0.2, EV["cast_start"] + 0.2, t))
@@ -588,7 +594,7 @@ def composite_frame(job):
 
             # Arco de distancia de lance "CAST · 6.2 m" justo al posarse la mosca
             dist_a = cast_vis * smoothstep(EV["fly_drop"] - 0.10, EV["fly_drop"] + 0.25, t) * (1.0 - smoothstep(EV["fly_drop"] + 2.0, EV["fly_drop"] + 2.6, t))
-            draw_cast_distance_arc(udraw, rod_tip, (rx(0.73), ry(0.35)), dist_a, s)
+            draw_cast_distance_arc(udraw, cdraw, rod_tip, (rx(0.73), ry(0.35)), dist_a, s)
 
             # Línea mosquera flotante + líder/tippet fino
             belly_down = drag_amt * h * 0.19

@@ -77,6 +77,10 @@ def main():
     s_drop = np.sin(2 * np.pi * np.cumsum(f_drop) / SR) * np.exp(-td / 0.035)
     add_event(buf_l, buf_r, ev["fly_drop"], s_drop, pan=0.28, gain=0.18)
 
+    # Segundo lance: la mosca se posa en mend_start
+    add_event(buf_l, buf_r, ev["mend_start"] - (ev["fly_drop"] - ev["cast_start"]), cast_swish, pan=-0.15, gain=0.18)
+    add_event(buf_l, buf_r, ev["mend_start"], s_drop, pan=0.28, gain=0.18)
+
     # 2. Mend aéreo aguas arriba
     tm = np.arange(int(0.75 * SR)) / SR
     mend_swish = np.convolve(rng.standard_normal(len(tm)), np.ones(32) / 32.0, mode="same")
