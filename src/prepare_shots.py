@@ -27,7 +27,7 @@ SHOT_CONFIG = {
         "prompt": (
             "Extreme macro cinematography close-up of a realistic hand-tied Parachute Adams dry fly fishing lure "
             "with white calf-tail parachute post, delicate grizzly hackle feathers, and grey fur body, "
-            "tied neatly to a fine clear fluorocarbon tippet line, held gently above a rushing Patagonian mountain river. "
+            "tied neatly to a fine clear nylon monofilament tippet line, held gently above a rushing Patagonian mountain river. "
             "Ultra-shallow depth of field, soft golden forest bokeh and glistening moving river water softly blurred in background, "
             "BBC Earth and Patagonia Films documentary style, 100mm macro lens on RED V-Raptor, crisp natural droplets, "
             "organic film grain, photorealistic, slow gentle breathing motion, no text, no watermark."
@@ -162,10 +162,8 @@ def main():
         model_id = "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
         vae = AutoencoderKLWan.from_pretrained(model_id, subfolder="vae", torch_dtype=torch.float32)
         pipe = WanPipeline.from_pretrained(model_id, vae=vae, torch_dtype=torch.bfloat16)
-        if vram_gb >= 20.0:
-            pipe.to("cuda")
-        else:
-            pipe.enable_model_cpu_offload()
+        pipe.enable_model_cpu_offload()
+        pipe.vae.enable_tiling()
 
         gen_w, gen_h = (480, 832) if ASPECT == "9x16" else (832, 480)
         for sname in need_ai:

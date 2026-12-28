@@ -16,8 +16,8 @@ BEATS = [
         "id": "macro_fly",
         "shot": "shot1_macro",
         "pause_before": 0.45,
-        "en": "A size fourteen Parachute Adams, tied to five-X fluorocarbon... weightless, yet governed by river hydraulics.",
-        "es": "Una Parachute Adams número catorce, atada a fluorocarbono cinco X... sin peso, pero gobernada por la hidráulica del río.",
+        "en": "A size fourteen Parachute Adams, tied to five-X nylon... weightless, yet governed by river hydraulics.",
+        "es": "Una Parachute Adams número catorce, atada a nylon cinco X... sin peso, pero gobernada por la hidráulica del río.",
     },
     {
         "id": "hydraulics",
@@ -37,8 +37,8 @@ BEATS = [
         "id": "mend_drift",
         "shot": "shot2_river",
         "pause_before": 0.55,
-        "en": "One subtle upstream mend resets the line above the seam. Freed from tension, the fly enters a true dead drift.",
-        "es": "Un leve mend aguas arriba reposiciona la línea sobre la costura. Sin tensión, la mosca entra en deriva libre.",
+        "en": "Cast again, and mend upstream at once. Free of tension, the fly drifts naturally into the lie.",
+        "es": "Lanza de nuevo y corrige aguas arriba de inmediato. Sin tensión, la mosca deriva con naturalidad hacia la trucha.",
     },
     {
         "id": "underwater_rise",

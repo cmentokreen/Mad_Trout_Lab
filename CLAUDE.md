@@ -33,10 +33,10 @@ Este archivo define las reglas permanentes de arquitectura, estética, rigor hid
   - Integrar vocabulario real de hidráulica fluvial: *Thalweg*, *Shear Zone* (`Δv`), *Velocity Shelter*, *Eddy*, *Hydraulic Drag*, *Dead Drift*, *Holding Lie*.
   - Confinar los vectores de flujo estrictamente al cauce del río (nunca sobre vegetación o bordes). La longitud de las flechas debe ser proporcional a la velocidad local (`1.8 m/s` vs. `0.4 m/s`).
   - Usar **pines vectoriales minimalistas** (gota invertida + línea guía) para hitos en el río (ej. `BOULDER · Velocity Shelter`, `HOLDING LIE · 0.4 m/s`).
-  - Mostrar telemetría puntual en momentos clave (ej. arco `CAST · 6.2 m`).
+  - Mostrar telemetría puntual en momentos clave (ej. arco `CAST · 6.2 m · illustrative`). Toda cartela o pin con velocidades (`m/s`), `Δv` o la distancia de lance debe rotularse `illustrative`: son valores ilustrativos, no mediciones.
 - **Equipamiento y futuros auspicios (*Placements*):**
   - La caña debe renderizarse como un blank conificado realista de grafito oscuro con brillo especular, anillas metálicas y ligaduras con filete dorado (nunca una línea gris plana).
-  - Mantener parametrizable `ROD_PLACEMENT` (ej. `"ORVIS HELIOS 4 · 9'0\" 5-WT · WF5F"`) para adaptar menciones a patrocinadores o marcas sin rehacer el código.
+  - Mantener parametrizable `ROD_PLACEMENT` (ej. `"9'0\" 5-WT · WF5F"`) para adaptar menciones a patrocinadores o marcas sin rehacer el código.
 
 ---
 

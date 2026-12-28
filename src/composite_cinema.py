@@ -29,8 +29,8 @@ MASTER_BG = f"build/master_bg_v2_{args.aspect}.mp4"
 BURN_SUBS = os.environ.get("BURN_SUBS", "en")  # "en", "es", o "none"
 # Datos de equipo / futuros auspicios (editables en Celda 1)
 FLY_SPEC_TITLE = os.environ.get("FLY_SPEC_TITLE", "PARACHUTE ADAMS  #14")
-FLY_SPEC_DETAIL = os.environ.get("FLY_SPEC_DETAIL", "5X FLUOROCARBON (0.15 mm) · CLINCH KNOT")
-ROD_PLACEMENT = os.environ.get("ROD_PLACEMENT", "9'0\" 5-WT FAST GRAPHITE · WF5F LINE")
+FLY_SPEC_DETAIL = os.environ.get("FLY_SPEC_DETAIL", "5X NYLON (0.15 mm) · CLINCH KNOT")
+ROD_PLACEMENT = os.environ.get("ROD_PLACEMENT", "9'0\" 5-WT · WF5F")
 CAST_DISTANCE = os.environ.get("CAST_DISTANCE", "6.2 m")
 
 def clamp(x, a, b):
@@ -216,7 +216,7 @@ def draw_editorial_callout(overlay: Image.Image, x: int, y: int, title: str, sub
         return
     draw = ImageDraw.Draw(overlay, "RGBA")
     f_title = load_font((29 if is_vertical else 26) * s, weight="bold")
-    f_sub = load_font((19 if is_vertical else 17) * s, weight="light")
+    f_sub = load_font(30 * s, weight="light")
 
     tb = draw.textbbox((0, 0), title, font=f_title)
     sb = draw.textbbox((0, 0), subtitle, font=f_sub)
@@ -245,39 +245,40 @@ def draw_map_pin(draw: ImageDraw.ImageDraw, x: float, y: float, label: str, subl
     a_bg = int(148 * alpha)
 
     # Anillo de anclaje en la superficie del agua
-    r0 = 6.0 * s
+    r0 = 11.0 * s
     draw.ellipse([x - r0, y - r0, x + r0, y + r0], outline=(*accent_rgb, int(190 * alpha)), width=max(1, int(round(1.8 * s))))
 
     # Pin minimalista en gota invertida sobre (x, y)
-    pin_h = 26.0 * s
-    pin_r = 9.0 * s
+    pin_h = 48.0 * s
+    pin_r = 16.0 * s
     cy = y - pin_h + pin_r
-    draw.polygon([(x, y - 2 * s), (x - pin_r * 0.88, cy + pin_r * 0.35), (x + pin_r * 0.88, cy + pin_r * 0.35)], fill=(*accent_rgb, a_main))
+    draw.polygon([(x, y - 3 * s), (x - pin_r * 0.88, cy + pin_r * 0.35), (x + pin_r * 0.88, cy + pin_r * 0.35)], fill=(*accent_rgb, a_main))
     draw.ellipse([x - pin_r, cy - pin_r, x + pin_r, cy + pin_r], fill=(*accent_rgb, a_main))
-    ir = 3.6 * s
+    ir = 6.5 * s
     draw.ellipse([x - ir, cy - ir, x + ir, cy + ir], fill=(8, 16, 20, a_main))
 
     # Línea guía fina + etiqueta técnica compacta
-    f1 = load_font(17 * s, weight="bold")
-    f2 = load_font(14 * s, weight="regular")
+    f1 = load_font(36 * s, weight="bold")
+    f2 = load_font(30 * s, weight="regular")
     bb1 = draw.textbbox((0, 0), label, font=f1)
     bb2 = draw.textbbox((0, 0), sublabel, font=f2)
     tw1, th1 = bb1[2] - bb1[0], bb1[3] - bb1[1]
     tw2, th2 = bb2[2] - bb2[0], bb2[3] - bb2[1]
-    bw = max(tw1, tw2) + int(round(22 * s))
-    bh = th1 + th2 + int(round(18 * s))
+    pad_x, pad_y, gap = int(round(18 * s)), int(round(13 * s)), int(round(10 * s))
+    bw = max(tw1, tw2) + pad_x * 2
+    bh = th1 + th2 + pad_y * 2 + gap
 
     dir_x = 1.0 if side == "right" else -1.0
-    lx1 = x + dir_x * (16 * s)
-    ly1 = cy - 4 * s
-    lx2 = x + dir_x * (36 * s)
+    lx1 = x + dir_x * (28 * s)
+    ly1 = cy - 7 * s
+    lx2 = x + dir_x * (56 * s)
     draw.line([(x + dir_x * pin_r, cy), (lx1, ly1), (lx2, ly1)], fill=(*accent_rgb, int(215 * alpha)), width=max(1, int(round(1.6 * s))))
 
     bx = int(lx2) if side == "right" else int(lx2 - bw)
     by = int(ly1 - bh / 2)
     draw.rounded_rectangle([bx, by, bx + bw, by + bh], radius=max(4, int(round(6 * s))), fill=(6, 14, 18, a_bg), outline=(*accent_rgb, int(115 * alpha)), width=1)
-    draw.text((bx + int(round(11 * s)), by + int(round(6 * s))), label, font=f1, fill=(246, 249, 250, a_main))
-    draw.text((bx + int(round(11 * s)), by + int(round(10 * s)) + th1), sublabel, font=f2, fill=(*accent_rgb, int(230 * alpha)))
+    draw.text((bx + pad_x, by + pad_y - bb1[1]), label, font=f1, fill=(246, 249, 250, a_main))
+    draw.text((bx + pad_x, by + pad_y + th1 + gap - bb2[1]), sublabel, font=f2, fill=(*accent_rgb, int(230 * alpha)))
 
 def draw_hydraulic_vector_field(draw: ImageDraw.ImageDraw, rx, ry, w: int, h: int, t: float, alpha: float, s: float):
     """Vectores hidráulicos claros (longitud proporcional a velocidad local + vórtice tras la roca)."""
@@ -377,7 +378,7 @@ def draw_realistic_fly_rod(crisp_draw: ImageDraw.ImageDraw, glow_draw: ImageDraw
         (x1 - nx * w_tip,  y1 - ny * w_tip),
         (x0 - nx * w_base, y0 - ny * w_base),
     ]
-    # Grafito oscuro oliva-antracita (estética Orvis Helios / Sage R8 / Scott)
+    # Grafito oscuro oliva-antracita (estética Sage R8 / Scott)
     crisp_draw.polygon(blank_poly, fill=(32, 42, 38, int(248 * alpha)))
 
     # Borde inferior sombreado del tubo cilíndrico
@@ -438,7 +439,7 @@ def draw_cast_distance_arc(draw: ImageDraw.ImageDraw, rod_pt, fly_pt, alpha: flo
 
     # Etiqueta compacta sobre el punto medio del arco
     mx, my = pts[len(pts) // 2]
-    lbl = f"CAST · {CAST_DISTANCE}"
+    lbl = f"CAST · {CAST_DISTANCE} · illustrative"
     font = load_font(17 * s, weight="bold")
     bb = draw.textbbox((0, 0), lbl, font=font)
     tw, th = bb[2] - bb[0], bb[3] - bb[1]
@@ -530,16 +531,21 @@ def composite_frame(job):
         draw_map_pin(udraw, rx(0.61), ry(0.45), "BOULDER", "Velocity Shelter", (232, 206, 140), pin_boulder_a, "left", s)
 
         pin_lie_a = s2_env * smoothstep(s1_end + 0.95, s1_end + 1.50, t)
-        draw_map_pin(udraw, rx(0.73), ry(0.56), "HOLDING LIE", "0.4 m/s · Low Energy", (112, 230, 186), pin_lie_a, "left", s)
+        draw_map_pin(udraw, rx(0.73), ry(0.56), "HOLDING LIE", "0.4 m/s · Low Energy · illustrative", (112, 230, 186), pin_lie_a, "left", s)
 
         # Cartela de hidráulica (Beat 2)
         hyd_card_a = s2_env * smoothstep(s1_end + 0.25, s1_end + 0.70, t) * (1.0 - smoothstep(EV["cast_start"] - 0.2, EV["cast_start"] + 0.2, t))
-        draw_editorial_callout(ui_layer, w // 2, top_y, "RIVER HYDRAULICS", "Thalweg 1.8 m/s  ·  Shear Zone Δv = 1.4 m/s", (125, 218, 248), hyd_card_a, is_v, s)
+        draw_editorial_callout(ui_layer, w // 2, top_y, "RIVER HYDRAULICS", "Thalweg 1.8 m/s  ·  Shear Zone Δv = 1.4 m/s  ·  illustrative", (125, 218, 248), hyd_card_a, is_v, s)
 
         # B. Caña realista + Lance de 6.2 m + Drag + Mend + Dead Drift
         cast_vis = s2_env * smoothstep(EV["cast_start"] - 0.05, EV["cast_start"] + 0.35, t)
         if cast_vis > 0.02:
-            drag_amt = smoothstep(EV["fly_drop"] + 0.35, EV["drag_peak"], t) * (1.0 - smoothstep(EV["mend_start"], EV["mend_peak"], t))
+            drag_amt = smoothstep(EV["fly_drop"] + 0.35, EV["drag_peak"], t) if t < EV["mend_start"] else 0.0
+            # Segundo lance: el primero se desvanece y en mend_start la mosca reaparece posada
+            if t < EV["mend_start"]:
+                line_vis = cast_vis * (1.0 - smoothstep(EV["mend_start"] - 0.45, EV["mend_start"] - 0.05, t))
+            else:
+                line_vis = cast_vis * smoothstep(EV["mend_start"], EV["mend_start"] + 0.25, t)
             mend_wave = smoothstep(EV["mend_start"], EV["mend_peak"], t)
             is_dd = smoothstep(EV["mend_peak"], EV["dead_drift_start"] + 0.25, t)
 
@@ -553,21 +559,16 @@ def composite_frame(job):
                 prog = clamp(dt / max(0.5, EV["mend_start"] - EV["fly_drop"]), 0.0, 1.0)
                 fly_u = lerp(0.73, 0.59, smoothstep(0.15, 0.95, prog))
                 fly_v = lerp(0.35, 0.54, prog)
-            elif t < EV["mend_peak"]:
-                k = smoothstep(EV["mend_start"], EV["mend_peak"], t)
-                fly_u = lerp(0.59, 0.735, k)
-                fly_v = lerp(0.54, 0.40, k)
             else:
-                dt = max(0.0, t - EV["mend_peak"])
-                prog = clamp(dt / max(0.5, s2_end - EV["mend_peak"]), 0.0, 1.0)
-                fly_u = 0.735
-                fly_v = lerp(0.40, 0.555, prog)
+                prog = clamp((t - EV["mend_start"]) / max(0.5, s2_end - EV["mend_start"]), 0.0, 1.0)
+                fly_u = 0.73
+                fly_v = lerp(0.35, 0.555, prog)
 
             fly_x, fly_y = rx(fly_u), ry(fly_v)
 
             mend_flick = math.sin(clamp((t - EV["mend_start"]) / max(0.2, EV["mend_peak"] - EV["mend_start"]), 0.0, 1.0) * math.pi)
-            rod_base = (rx(-0.04), ry(0.84))
-            rod_tip = (rx(0.18) + mend_flick * riv_w * 0.032, ry(0.72) - mend_flick * h * 0.028)
+            rod_base = (rx(-0.02), ry(0.80))
+            rod_tip = (rx(0.42) + mend_flick * riv_w * 0.032, ry(0.62) - mend_flick * h * 0.028)
 
             # Dibujar caña realista de grafito con anillas y ligaduras
             draw_realistic_fly_rod(cdraw, gdraw, rod_base, rod_tip, cast_vis, s)
@@ -579,8 +580,8 @@ def composite_frame(job):
                 gtxt = ROD_PLACEMENT
                 gbb = udraw.textbbox((0, 0), gtxt, font=gf)
                 gw, gh = gbb[2] - gbb[0], gbb[3] - gbb[1]
-                gx = int(rx(0.04))
-                gy = int(ry(0.775))
+                gx = int(rx(0.14))
+                gy = int(ry(0.785))
                 udraw.rounded_rectangle([gx - int(8*s), gy - int(5*s), gx + gw + int(10*s), gy + gh + int(6*s)],
                                         radius=int(round(5 * s)), fill=(6, 14, 18, int(145 * gear_a)))
                 udraw.text((gx, gy - 1), gtxt, font=gf, fill=(232, 206, 140, int(230 * gear_a)))
@@ -608,14 +609,14 @@ def composite_frame(job):
                 line_rgb = (242, 212, 122)
 
             sh_off = 6.0 * s
-            gdraw.line([(px + sh_off, py + sh_off) for px, py in fly_line_pts], fill=(4, 10, 12, int(125 * cast_vis)), width=max(3, int(round(7.0 * s))), joint="curve")
-            gdraw.line(fly_line_pts, fill=(*line_rgb, int(105 * cast_vis)), width=max(5, int(round(12.0 * s))), joint="curve")
-            cdraw.line(fly_line_pts, fill=(*line_rgb, int(238 * cast_vis)), width=max(2, int(round(4.2 * s))), joint="curve")
-            cdraw.line(leader_pts, fill=(235, 245, 248, int(145 * cast_vis)), width=max(1, int(round(1.8 * s))), joint="curve")
+            gdraw.line([(px + sh_off, py + sh_off) for px, py in fly_line_pts], fill=(4, 10, 12, int(125 * line_vis)), width=max(3, int(round(7.0 * s))), joint="curve")
+            gdraw.line(fly_line_pts, fill=(*line_rgb, int(105 * line_vis)), width=max(5, int(round(12.0 * s))), joint="curve")
+            cdraw.line(fly_line_pts, fill=(*line_rgb, int(238 * line_vis)), width=max(2, int(round(4.2 * s))), joint="curve")
+            cdraw.line(leader_pts, fill=(235, 245, 248, int(145 * line_vis)), width=max(1, int(round(1.8 * s))), joint="curve")
 
             # Vectores de fuerza de arrastre sobre la panza durante Drag
             if drag_amt > 0.22:
-                da = int(185 * drag_amt * cast_vis)
+                da = int(185 * drag_amt * line_vis)
                 for idx_p in (18, 28, 38):
                     bx, by = pts[idx_p]
                     alen = 26 * s * drag_amt
@@ -635,27 +636,27 @@ def composite_frame(job):
 
             # Mosca seca + estela en V física durante Drag
             if drag_amt > 0.08:
-                wa = int(195 * drag_amt * cast_vis)
+                wa = int(195 * drag_amt * line_vis)
                 cdraw.line([(fly_x - 24 * s, fly_y - 34 * s), (fly_x, fly_y), (fly_x + 24 * s, fly_y - 34 * s)], fill=(255, 112, 92, wa), width=max(2, int(round(2.6 * s))))
-                gdraw.line([(fly_x - 26 * s, fly_y - 36 * s), (fly_x, fly_y), (fly_x + 26 * s, fly_y - 36 * s)], fill=(255, 112, 92, int(105 * drag_amt * cast_vis)), width=max(4, int(round(7.5 * s))))
+                gdraw.line([(fly_x - 26 * s, fly_y - 36 * s), (fly_x, fly_y), (fly_x + 26 * s, fly_y - 36 * s)], fill=(255, 112, 92, int(105 * drag_amt * line_vis)), width=max(4, int(round(7.5 * s))))
 
             mr = 11 * s
-            gdraw.ellipse([fly_x - mr, fly_y - mr, fly_x + mr, fly_y + mr], fill=(248, 246, 232, int(75 * cast_vis)))
-            cdraw.ellipse([fly_x - 11 * s, fly_y - 4 * s, fly_x - 1 * s, fly_y + 3 * s], fill=(244, 248, 250, int(225 * cast_vis)))
-            cdraw.ellipse([fly_x + 1 * s, fly_y - 4 * s, fly_x + 11 * s, fly_y + 3 * s], fill=(244, 248, 250, int(225 * cast_vis)))
-            cdraw.line([(fly_x, fly_y - 7 * s), (fly_x, fly_y + 9 * s)], fill=(72, 58, 42, int(240 * cast_vis)), width=max(2, int(round(3.0 * s))))
+            gdraw.ellipse([fly_x - mr, fly_y - mr, fly_x + mr, fly_y + mr], fill=(248, 246, 232, int(75 * line_vis)))
+            cdraw.ellipse([fly_x - 11 * s, fly_y - 4 * s, fly_x - 1 * s, fly_y + 3 * s], fill=(244, 248, 250, int(225 * line_vis)))
+            cdraw.ellipse([fly_x + 1 * s, fly_y - 4 * s, fly_x + 11 * s, fly_y + 3 * s], fill=(244, 248, 250, int(225 * line_vis)))
+            cdraw.line([(fly_x, fly_y - 7 * s), (fly_x, fly_y + 9 * s)], fill=(72, 58, 42, int(240 * line_vis)), width=max(2, int(round(3.0 * s))))
             pr = 3.2 * s
-            cdraw.ellipse([fly_x - pr, fly_y - 2 * s - pr, fly_x + pr, fly_y - 2 * s + pr], fill=(255, 238, 182, int(248 * cast_vis)))
+            cdraw.ellipse([fly_x - pr, fly_y - 2 * s - pr, fly_x + pr, fly_y - 2 * s + pr], fill=(255, 238, 182, int(248 * line_vis)))
 
             # Cartelas editoriales sincronizadas
             drag_card_a = cast_vis * smoothstep(EV["fly_drop"] + 0.30, EV["fly_drop"] + 0.80, t) * (1.0 - smoothstep(EV["mend_start"] - 0.1, EV["mend_start"] + 0.25, t))
             draw_editorial_callout(ui_layer, w // 2, top_y, "HYDRAULIC DRAG", "Fast thalweg bows the line and skates the fly", (248, 106, 86), drag_card_a, is_v, s)
 
             mend_card_a = cast_vis * smoothstep(EV["mend_start"] - 0.05, EV["mend_start"] + 0.25, t) * (1.0 - smoothstep(EV["dead_drift_start"] - 0.1, EV["dead_drift_start"] + 0.25, t))
-            draw_editorial_callout(ui_layer, w // 2, top_y, "UPSTREAM MEND", "Resets line above the seam without moving the fly", (245, 214, 118), mend_card_a, is_v, s)
+            draw_editorial_callout(ui_layer, w // 2, top_y, "UPSTREAM MEND", "Repositions the line, not the fly", (245, 214, 118), mend_card_a, is_v, s)
 
             dd_card_a = cast_vis * smoothstep(EV["dead_drift_start"], EV["dead_drift_start"] + 0.35, t)
-            draw_editorial_callout(ui_layer, w // 2, top_y, "DEAD DRIFT", "Zero tension · Matching the 0.4 m/s pocket", (108, 232, 184), dd_card_a, is_v, s)
+            draw_editorial_callout(ui_layer, w // 2, top_y, "DEAD DRIFT", "Zero tension · Matching the 0.4 m/s pocket · illustrative", (108, 232, 184), dd_card_a, is_v, s)
 
     # ==========================================================
     # SHOT 3: SUBACUÁTICO INMERSIVO — TRUCHA REAL ASCENDIENDO
