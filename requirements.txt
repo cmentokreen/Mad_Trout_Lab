@@ -1,0 +1,21 @@
+# Dependencias de Python de Mad Trout Lab (sin versiones fijas por ahora).
+# TODO: tras la primera ejecución completa exitosa en Colab, hacer `pip freeze`
+# y fijar aquí las versiones de estos paquetes con `==`.
+#
+# `torch` NO se lista: viene preinstalado en Colab con el CUDA correcto.
+# Paquetes del sistema (apt): ffmpeg/ffprobe, fonts-lato, fonts-roboto.
+
+# voice.py
+edge-tts
+
+# score.py / composite_cinema.py
+numpy
+pillow
+
+# prepare_shots.py (Wan 2.1 en GPU)
+diffusers
+transformers
+accelerate
+ftfy
+sentencepiece
+imageio[ffmpeg]
