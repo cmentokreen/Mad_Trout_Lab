@@ -66,33 +66,63 @@ def main():
 
     rng = np.random.default_rng(77)
 
-    # 1. Silbido sutil del lance (cast) + caída delicada de la mosca seca
-    tc = np.arange(int(0.55 * SR)) / SR
-    cast_swish = np.convolve(rng.standard_normal(len(tc)), np.ones(28) / 28.0, mode="same")
-    cast_swish *= np.exp(-((tc - 0.22) / 0.12) ** 2)
-    add_event(buf_l, buf_r, ev["cast_start"], cast_swish, pan=-0.15, gain=0.18)
+    def band_noise(dur_s, lo, hi, env):
+        """Ruido filtrado entre lo y hi (Hz) con envolvente env(x), x en 0..1."""
+        m = int(dur_s * SR)
+        spec = np.fft.rfft(rng.standard_normal(m))
+        fr = np.fft.rfftfreq(m, 1.0 / SR)
+        spec *= np.exp(-0.5 * (np.log(np.maximum(fr, 1.0) / np.sqrt(lo * hi)) / (0.5 * np.log(hi / lo))) ** 2)
+        sig = np.fft.irfft(spec, n=m)
+        return sig / (np.max(np.abs(sig)) + 1e-9) * env(np.linspace(0.0, 1.0, m))
 
+    bump = lambda x: np.sin(np.pi * x) ** 2
+
+    # 1. Mosca patinando: siseo de estela (gancho y drag) + ráfaga de viento suave en la apertura
+    hook = ev["rewind_start"]
+    add_event(buf_l, buf_r, 0.0, band_noise(hook, 1400, 4200, lambda x: np.clip(x / 0.06, 0, 1) * np.clip((1 - x) / 0.08, 0, 1)), pan=0.10, gain=0.075)
+    add_event(buf_l, buf_r, 0.0, band_noise(hook, 220, 620, bump), pan=-0.25, gain=0.10)
+    skate = ev["skate_end"] - ev["skate_start"]
+    add_event(buf_l, buf_r, ev["skate_start"], band_noise(skate, 1400, 4200, lambda x: x ** 1.2 * np.clip((1 - x) / 0.10, 0, 1)), pan=0.10, gain=0.095)
+
+    # 2. Rebobinado: barrido que crece y se corta en seco, como cinta hacia atrás
+    rew = ev["rewind_end"] - ev["rewind_start"]
+    trw = np.arange(int(rew * SR)) / SR
+    rise = (trw / rew) ** 2 * np.clip((rew - trw) / 0.03, 0.0, 1.0)
+    chirp = np.sin(2 * np.pi * np.cumsum(180.0 + 520.0 * (trw / rew) ** 2) / SR) * rise
+    add_event(buf_l, buf_r, ev["rewind_start"], chirp, gain=0.045)
+    add_event(buf_l, buf_r, ev["rewind_start"], band_noise(rew, 500, 3000, lambda x: x ** 2 * np.clip((1 - x) / 0.03, 0, 1)), gain=0.13)
+
+    # 3. Dos lances: silbido de línea + caída delicada de la mosca seca
     td = np.arange(int(0.24 * SR)) / SR
     f_drop = 520.0 + 440.0 * np.exp(-td / 0.038)
     s_drop = np.sin(2 * np.pi * np.cumsum(f_drop) / SR) * np.exp(-td / 0.035)
-    add_event(buf_l, buf_r, ev["fly_drop"], s_drop, pan=0.28, gain=0.18)
+    for start, drop in (("cast1_start", "fly_drop1"), ("cast2_start", "fly_drop2")):
+        add_event(buf_l, buf_r, ev[start], band_noise(ev[drop] - ev[start], 700, 2600, bump), pan=-0.15, gain=0.15)
+        add_event(buf_l, buf_r, ev[drop], s_drop, pan=0.28, gain=0.18)
 
-    # Segundo lance: la mosca se posa en mend_start
-    add_event(buf_l, buf_r, ev["mend_start"] - (ev["fly_drop"] - ev["cast_start"]), cast_swish, pan=-0.15, gain=0.18)
-    add_event(buf_l, buf_r, ev["mend_start"], s_drop, pan=0.28, gain=0.18)
+    # 4. La panza se carga (cuerpo grave que crece) y luego se tensa y remolca la mosca (tono que sube)
+    add_event(buf_l, buf_r, ev["bow_start"], band_noise(ev["skate_start"] - ev["bow_start"], 130, 420, lambda x: x * np.clip((1 - x) / 0.12, 0, 1)), pan=-0.20, gain=0.12)
+    tt = np.arange(int(skate * SR)) / SR
+    tension = np.sin(2 * np.pi * np.cumsum(146.8 + 28.0 * (tt / skate)) / SR) * (tt / skate) * np.clip((skate - tt) / 0.25, 0.0, 1.0)
+    add_event(buf_l, buf_r, ev["skate_start"], tension, pan=-0.05, gain=0.050)
 
-    # 2. Mend aéreo aguas arriba
-    tm = np.arange(int(0.75 * SR)) / SR
-    mend_swish = np.convolve(rng.standard_normal(len(tm)), np.ones(32) / 32.0, mode="same")
-    mend_swish *= np.exp(-((tm - 0.18) / 0.10) ** 2)
-    add_event(buf_l, buf_r, ev["mend_start"], mend_swish, pan=-0.22, gain=0.22)
+    # 5. Mend: la línea se levanta del agua y vuelve a posarse aguas arriba
+    lift = ev["mend_peak"] - ev["mend_start"]
+    add_event(buf_l, buf_r, ev["mend_start"], band_noise(lift, 600, 2400, lambda x: np.exp(-((x - 0.38) / 0.17) ** 2)), pan=-0.22, gain=0.19)
+    add_event(buf_l, buf_r, ev["mend_peak"] - 0.12, band_noise(0.30, 300, 1200, lambda x: np.exp(-6 * x) * np.clip(x / 0.04, 0, 1)), pan=-0.22, gain=0.06)
 
-    # 3. Inmersión subacuática suave en el corte al Shot 3
+    # 6. Dead drift: la tensión se resuelve en un acorde abierto y tranquilo (Re-La)
+    dd = ev["underwater_cut"] - ev["dead_drift_start"]
+    tq = np.arange(int(dd * SR)) / SR
+    calm = (np.sin(2 * np.pi * 146.8 * tq) + 0.6 * np.sin(2 * np.pi * 220.0 * tq)) * np.sin(np.pi * tq / dd) ** 1.2
+    add_event(buf_l, buf_r, ev["dead_drift_start"], calm, pan=0.05, gain=0.026)
+
+    # 7. Inmersión subacuática suave en el corte al Shot 3
     tu = np.arange(int(0.65 * SR)) / SR
     sub_boom = np.sin(2 * np.pi * (88.0 * np.exp(-tu / 0.25) + 42.0) * tu) * np.exp(-tu / 0.22)
     add_event(buf_l, buf_r, uw_cut, sub_boom, pan=0.0, gain=0.20)
 
-    # 4. Tomada en superficie vista desde abajo (plop grave orgánico)
+    # 8. Toma vista desde abajo (plop grave orgánico)
     tr = np.arange(int(0.95 * SR)) / SR
     f_plop = 165.0 + 360.0 * (1.0 - np.exp(-tr / 0.065))
     plop = np.sin(2 * np.pi * np.cumsum(f_plop) / SR) * np.exp(-tr / 0.085)

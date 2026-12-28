@@ -56,7 +56,10 @@ SHOT_CONFIG = {
         "prepared": f"build/shots/shot3_trout_prep_{ASPECT}.mp4",
         "real_env": "SHOT3_REAL_VIDEO",
         "seed": int(os.environ.get("SEED_SHOT3", "3088")),
-        "slowmo": 1.25,
+        "slowmo": 1.55,
+        # Segundo del clip crudo en que la trucha abre la boca: se alinea con el evento trout_take.
+        # Depende de la toma: si cambias SEED_SHOT3 o usas un clip real, ajústalo ("" = sin alinear).
+        "take_raw": os.environ.get("SHOT3_TAKE_RAW", "3.9"),
         "prompt": (
             "Immersive underwater river cinematography from inside a crystal-clear Patagonian mountain stream, "
             "looking slightly upward at a real wild brown trout with golden flanks, olive spotted back, and translucent fins "
@@ -92,21 +95,24 @@ def build_xfade_chain(n_copies: int, step: float, fade: float):
     return ";".join(fc), prev
 
 def grade_and_fit(src_path: str, out_path: str, target_dur: float, slowmo: float,
-                  brightness: float = -0.03, gamma: float = 0.95, vignette: str = "PI/5"):
+                  brightness: float = -0.03, gamma: float = 0.95, vignette: str = "PI/5",
+                  trim: float = 0.0, hold_last: bool = False):
     tmp = out_path.replace(".mp4", "_tmp.mp4")
     vf = [
-        f"setpts={slowmo:.2f}*PTS",
+        f"setpts={slowmo:.2f}*(PTS-STARTPTS)",
         f"framerate=fps={FPS}",
         f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase:flags=lanczos",
         f"crop={WIDTH}:{HEIGHT}",
         f"eq=contrast=1.07:brightness={brightness}:saturation=0.94:gamma={gamma}",
         "colorbalance=rs=-0.025:gs=0.01:bs=0.035:rm=-0.015:gm=0.008:bm=0.018",
         f"vignette=angle={vignette}",
-        "noise=alls=3:allf=t+u",
     ]
+    if hold_last:  # sostener el último cuadro en vez de repetir la acción en bucle
+        vf.append(f"tpad=stop_mode=clone:stop_duration={target_dur:.3f}")
+    vf.append("noise=alls=3:allf=t+u")
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
-        "-i", src_path, "-an",
+        "-ss", f"{trim:.3f}", "-i", src_path, "-an",
         "-vf", ",".join(vf),
         "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p",
         tmp
@@ -141,7 +147,9 @@ def main():
     need_ai = []
 
     # Revisar qué planos ya existen en caché o vienen de video real
-    for sname, cfg in SHOT_CONFIG.items():
+    active = [name for name in SHOT_CONFIG if name in SHOTS]  # solo los planos que usa este corto
+    for sname in active:
+        cfg = SHOT_CONFIG[sname]
         real_path = os.environ.get(cfg["real_env"], "").strip()
         if real_path and os.path.exists(real_path):
             print(f"[{sname}] Usando clip real proporcionado: {real_path}", flush=True)
@@ -194,36 +202,38 @@ def main():
     # Etalonar, ajustar duración y ensamblar la pista maestra continua con crossfades suaves (0.40s)
     fade = 0.40
     prepped = []
-    for idx, sname in enumerate(["shot1_macro", "shot2_river", "shot3_trout"]):
+    for idx, sname in enumerate(active):
         cfg = SHOT_CONFIG[sname]
         real_path = os.environ.get(cfg["real_env"], "").strip()
         src = real_path if (real_path and os.path.exists(real_path)) else cfg["raw"]
         # Agregar solapamiento para crossfade entre planos
-        extra = fade if idx < 2 else 0.45
+        extra = fade if idx < len(active) - 1 else 0.45
         target_d = float(SHOTS[sname]["duration"]) + extra
         slowmo = 1.0 if (real_path and os.path.exists(real_path)) else cfg["slowmo"]
         print(f"[GRADE] Preparando {sname} ({target_d:.2f}s)...", flush=True)
         look = {k: cfg[k] for k in ("brightness", "gamma", "vignette") if k in cfg}
+        if cfg.get("take_raw"):
+            take_rel = float(CLOCK["events"]["trout_take"]) - float(SHOTS[sname]["start"])
+            look.update(trim=max(0.0, float(cfg["take_raw"]) - take_rel / slowmo), hold_last=True)
         grade_and_fit(src, cfg["prepared"], target_d, slowmo, **look)
         prepped.append(cfg["prepared"])
 
     master_bg = f"build/master_bg_v2_{ASPECT}.mp4"
-    off1 = float(SHOTS["shot1_macro"]["end"])
-    off2 = float(SHOTS["shot2_river"]["end"])
-    fc = (
-        f"[0:v][1:v]xfade=transition=fade:duration={fade:.2f}:offset={off1:.3f}[v01];"
-        f"[v01][2:v]xfade=transition=fade:duration={fade:.2f}:offset={off2:.3f}[vout]"
-    )
+    fc, prev = [], "[0:v]"
+    for idx in range(1, len(active)):
+        offset = float(SHOTS[active[idx]]["start"])
+        fc.append(f"{prev}[{idx}:v]xfade=transition=fade:duration={fade:.2f}:offset={offset:.3f}[x{idx}]")
+        prev = f"[x{idx}]"
+    inputs = [arg for path in prepped for arg in ("-i", path)]
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
-        "-i", prepped[0], "-i", prepped[1], "-i", prepped[2],
-        "-filter_complex", fc, "-map", "[vout]",
+        *inputs, "-filter_complex", ";".join(fc), "-map", prev,
         "-t", f"{float(CLOCK['duration']) + 0.2:.3f}",
         "-r", str(FPS),
         "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p",
         master_bg
     ], check=True)
-    print(f"OK -> Pista maestra 3-planos lista: {master_bg} ({get_duration(master_bg):.2f}s)", flush=True)
+    print(f"OK -> Pista maestra lista: {master_bg} ({get_duration(master_bg):.2f}s)", flush=True)
 
 if __name__ == "__main__":
     main()
