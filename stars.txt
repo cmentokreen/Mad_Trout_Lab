@@ -1,0 +1,100 @@
+FFmpeg/FFmpeg | C | Mirror of https://git.ffmpeg.org/ffmpeg.git
+iamajmeena/neonclipping | Python | Paste a link, get captioned 9:16 clips in ~2 min. Free, local, open-source clipping engine (audio-first, YouTube captions, local LLM).
+remotion-dev/remotion | TypeScript | 🎥      Make videos programmatically with React
+Forward-Future/scarlet | TypeScript | Scarlet is an AI video editor for macOS and Windows.
+ACE-Music/ACE-Music-V1-Flash | Python | ACE Music V1 Flash: text to whole songs on your own computer, streamed faster than they play. A looped 2B language model, a DiT and an audio decoder for MLX, PyTorch/vLLM and C++.
+jamiepine/voicebox | Python | The open-source AI voice studio. Clone, dictate, create.
+Comfy-Org/ComfyUI | Python | The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.
+JDhruv14/line-art-animation | TypeScript | A Claude skill and TypeScript library for animated line-art SVG components: ink figures that walk and react, scenes with a day/night cycle.
+fahniazz/shorts-studio-skills | TypeScript | Agent skills for Claude Code, Codex and Gemini CLI to create vertical shorts with 3D animation, Minecraft stories and word-synced captions using Remotion and three.js.
+artemnovitckii/claude-animation-skills | HTML | Sixteen Claude Code skills that make animations for reels, no footage needed: PS2, Sims, Roblox, Anthropic, Vox, low-poly, Minecraft, Kurzgesagt and more. Type a skill name and your idea.
+3b1b/manim | Python | Animation engine for explanatory math videos
+xikhar/papercraft | JavaScript | Agent skill to build games, interactive scenes, web pages and animations in a handcrafted pop-up papercraft style
+ahujasid/mcp-for-blender | Python | Community plugin to control Blender 3D with any LLM of your choice. Not affiliated with the official Blender Foundation.
+mrdoob/three.js | JavaScript | JavaScript 3D Library.
+doorlessai/explainer-video | HTML | Recreate the visual styles of 100+ viral YouTube 3D & animation channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) in pure Three.js & Canvas code — $0 AI video cost. Skill for Claude Code, Codex, Antigravity & Cursor.
+sarpstar/cinecode | Python | Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and hands you an MP4.
+PopostAI/popost | TypeScript | Remake viral videos and image posts with AI agents. Turn links from 10+ platforms, including TikTok, Instagram, and YouTube, into editable projects. 200+ templates and support for 20+ agents including Codex and Claude Code. Free to run locally.
+JuneYaooo/rea-video | Python | Reverse-engineer any video, shot by shot: filmed, AI-generated or coded, and how to remake it. Breakdowns in the open VIDEO.md format. 逆向一切视频，逐个镜头看是拍的、AI 生成的还是代码做的，再告诉你怎么复刻；拆解结果按 VIDEO.md 格式输出。
+wrong-nebula/sculta | Rust | A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server
+petergpt/cpp-3d-styles | C++ | Explore 630 animation styles and 15 longer films. Find a look, study a shot and adapt the C++ to a new scene.
+MengTo/Skills | HTML | Agent skills for designers and builders using Codex, Claude, Cursor, and other AI coding agents. At DesignCode, I teach courses on using AI tools to build apps and games.
+EL4CTEO/blender-skills | Python | Professional Blender 5.3 workflows as Agent Skills for Claude Code, Codex, Gemini CLI, Copilot and Cursor: modeling, UVs, PBR, baking, rigging, animation, export and QA.
+NVlabs/nanolize | Python | Start nano. Stay nano. Nano code2video. https://discord.com/invite/dfVuTAB4GD
+seeconever/motion-studio | Python | 18 viral Opus 5.6 clips, a free repo for each look and one Claude Code skill
+anthropics/courses | Jupyter Notebook | Anthropic's educational courses
+Moh4696/300-free-resource-websites | HTML | 300 hand-picked free websites across 19 categories, each with an honest one-line review.
+rrainey/tempo-bt | C | A Bluetooth LE version of the Tempo Skydiving data logger - KiCad open hardware & nRFConnect/Zephyr firmware
+QinghongLin/paperdoctor | Python | PaperDoctor: Evidence-Grounded and Actionable Feedback for Scientific Papers in Progress
+686f6c61/iaparagentecuriosa-notebooks | Jupyter Notebook | Cuadernos interactivos (Jupyter/Colab) del facsímil "Inteligencia artificial para gente curiosa": IA explicada paso a paso, con código ejecutable y salidas reales.
+Haojae/scipilot-figure-skill | Python | SciPilot Skills family - Publication-grade scientific figure copilot for Claude Code 
+heartleo/zlib | Go | A command-line tool for Z-Library. Search, download, send to Kindle and WeRead, and integrate with AI agents.
+obsidianmd/obsidian-skills | Shell | Teach your agent to use Obsidian and open formats including Markdown, Bases, JSON Canvas.
+reubenstr/ElectroPup | Python | DIY 3D printed quadruped robot.
+rsasaki0109/lidar_slam | Python | Making 3D LiDAR SLAM and point cloud mapping accessible to everyone.
+RemiFM/USB-LiDAR-VL53L9 | C | USB accessory device with VL53L9 Time of Flight sensor (dToF 3D LiDAR) & 6-axis IMU
+zhoushoujianwork/easyeda-agent | Go | 嘉立创 EDA 专业版（EasyEDA Pro）开源 AI 自动化：原理图、PCB 布局布线与工程检查，支持 CLI / Agent Skill / MCP。配套 EdaDesk Desktop 内测版可下载体验。Open-source AI schematic and PCB automation for EasyEDA Pro.
+larashero3-dotcom/lieflat-less-ai-tone | Python | 一个基于 520 万字语料统计的去 AI 味 skill · An AI-tone removal skill grounded in a 5.2-million-character corpus study
+roboflow/re-ID | Python | 
+Foadsf/parallax | C++ | Free Android 3D scanner: on-device Structure-from-Motion and dense stereo, metric scale from two rear cameras, PLY/COLMAP export. No network.
+1337isnot1337/DOPPLERGEIST | Python | Python tool for aircraft Doppler audio geolocation using historical ADS-B flight data (Source-available)
+alchaincyf/huashu-bird-sticker | - | 花叔开源的全球鸟类贴纸库 · AI-generated stickers for 11,000+ bird species (AviList v2026), CC BY 4.0, with names in 43 languages and structured data
+browser-use/video-use | Python | Edit videos with coding agents
+Vincentwei1021/video-shotcraft | TypeScript | AI video skill for Claude Code & Codex — cinematic, editable product promos with Remotion: 124 shot recipe cards, 150 motion previews, beat sync, sound design, Motion Workbench & JianYing (CapCut CN) export.
+NVIDIA/personaplex | Python | PersonaPlex code.
+leontdi/marco-familiar-dashboard | Kotlin | Marco de fotos convertido en panel familiar de pared: calendario iCal, turnos, tareas de los niños, compra, luz y Home Assistant. Basado en Planify-Dashboard de eusonlito.
+threerocks/sweety-handdraw-video | Python | 从主题或文章制作完整手绘讲解视频：按部位描线、逐字书写、VoiceStudio 配音、五项内置制作依赖。
+anthropics/claude-plugins-official | Python | Official, Anthropic-managed directory of high quality Claude Code Plugins.
+nilbuild/developer-roadmap | TypeScript | Interactive roadmaps, guides and other educational content to help developers grow in their careers.
+freeCodeCamp/freeCodeCamp | TypeScript | freeCodeCamp.org's open-source codebase and curriculum. Learn math, programming, and computer science for free.
+Asabeneh/30-Days-Of-Python | Python | The 30 Days of Python programming challenge is a step-by-step guide to learn the Python programming language in 30 days. This challenge may take more than 100 days. Follow your own pace. These videos may help too: https://www.youtube.com/channel/UC7PNRuno1rzYPb1xLa4yktw
+practical-tutorials/project-based-learning | Python | Curated list of project-based tutorials
+codecrafters-io/build-your-own-x | Markdown | Master programming by recreating your favorite technologies from scratch.
+ossu/computer-science | HTML | 🎓 Path to a free self-taught education in Computer Science!
+jmiao24/Paper2Agent | Python | Paper2Agent is a multi-agent AI system that automatically transforms research papers into interactive AI agents.
+karpathy/autoresearch | Python | AI agents running research on single-GPU nanochat training automatically
+ChenLiu-1996/figures4papers | Python | My Python scripts to make high-quality figures for publications in top AI conferences and journals.
+brycewang-stanford/Auto-Empirical-Research-Skills | Stata | 🔬 Agent skills for reproducible empirical research in 8 social sciences: 1,100+ skills in 78 audited collections, plus a map of 23,000+ skills in 119 repos. | 实证研究 AI Agent 技能库：78 个合集、1,100+ 个 skill，另附 119 个仓库、23,000+ skill 的生态地图。-- By CoPaper.AI from Stanford REAP, the team behind StatsPAI.
+TheRobotStudio/SO-ARM100 | - | Standard Open Arm 100
+Talljack/echo-type | TypeScript | An English learning SaaS for mastering listening, speaking, reading, and writing skills through immersive practice and   typing exercises.
+Graphify-Labs/graphify | Python | Turn any codebase, with its docs, SQL schemas, configs, and PDFs, into a queryable knowledge graph. A /graphify skill for Claude Code, Cursor, Codex, and Gemini CLI: local deterministic AST parsing, every edge explained, no vector store.
+antvis/Infographic | TypeScript | 🦋 An Infographic Generation and Rendering Framework, bring words to life with AI!
+1Panel-dev/MaxKB | Python | 🔥 MaxKB is an open-source platform for building enterprise-grade agents.  强大易用的开源企业级智能体平台。
+HarnessMD/munder-difflin | JavaScript | Coolest app to use agents. A local, multi provider and open source grok bot alternative. Build custom worlds for your claude code and codex like agents
+nasa-gibs/worldview | JavaScript | Interactive interface for browsing global, full-resolution satellite imagery
+bytedance/deer-flow | Python | An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take minutes to hours.
+marceloprates/prettymaps | Python | Draw pretty maps from OpenStreetMap data! Built with osmnx +matplotlib + shapely
+Digital-Naturalism-Laboratories/Mothbox_Electronics | HTML | This is where the electronics for the Mothbox are developed, such as the PCB! It's copied over from https://github.com/Digital-Naturalism-Laboratories/Mothbox/tree/main/Hardware/PCB so you can check that out if you want to see the full history!
+earthtojake/text-to-cad | Python | Design physical products with AI
+LaurentiuGabriel/unreal-game-assets-creation-skill | Python | 
+Stirling-Tools/Stirling-PDF | TypeScript | #1 PDF Application on GitHub that lets you edit PDFs on any device anywhere
+bashalarmistalt/decimen-optical-transfer | TypeScript | 
+Archive228/loopkit | Shell | 33 battle-tested skills + minimal .claude harness for any coding agent (Claude Code, Cursor, Codex, Gemini CLI).
+career-ops-hq/career-ops | JavaScript | Open-source AI job search agent and job finder with a shared map of who's hiring: millions of job postings from tens of thousands of companies. Scores each job 1-5 against your CV, tailors an ATS-friendly resume and cover letter, preps interviews and tracks applications. You press Submit. Runs locally in Claude Code, Codex and other AI CLIs.
+microsoft/SkillOpt | Python | SkillOpt is a text-space optimizer that trains reusable natural-language skills for frozen LLM agents through trajectory-driven edits, validation-gated updates, and deployable best_skill.md artifacts.
+OpenAstroTech/OpenAstroTracker | OpenSCAD | 3D printed DSLR tracking mount
+darshmenon/quadruped-robotics-stack | C++ | Unitree Go2 quadruped stack: PPO locomotion in MuJoCo and Gazebo Harmonic, ROS2 CHAMP and Quad-SDK NMPC walkers, stair climbing, 3D LiDAR SLAM and RKO-LIO odometry, multi-terrain worlds
+henki-robotics/robotics_essentials_ros2 | C++ | Learn the basics of robotics through hands-on experience using ROS 2 and Gazebo simulation.
+NxRLab/ModernRobotics | Python | Modern Robotics: Mechanics, Planning, and Control Code Library --- The primary purpose of the provided software is to be easy to read and educational, reinforcing the concepts in the book. The code is optimized neither for efficiency nor robustness.
+petercorke/robotics-toolbox-python | Python | Robotics Toolbox for Python
+mithi/robotics-coursework | - | 🤖 Places where you can learn robotics (and stuff like that) online 🤖
+google-deepmind/mujoco | C++ | Multi-Joint dynamics with Contact. A general purpose physics simulator.
+huggingface/lerobot | Python | 🤗 LeRobot: Making AI for Robotics more accessible with end-to-end learning
+AtsushiSakai/PythonRobotics | Python | Python sample codes and textbook for robotics algorithms.
+ayghri/i-have-adhd | Python | A skill to stop your coding agent from burying the answer. ADHD-friendly output.
+Zackriya-Solutions/meetily | Rust | Privacy-first AI meeting note taker for Windows, macOS and Linux. Free, open source (MIT). On-device Whisper/Parakeet transcription and speaker diarization, no meeting bot. Open-source alternative to Granola, Otter and Fireflies. https://meetily.ai
+OpenCut-app/OpenCut | TypeScript | The open-source CapCut alternative
+asgeirtj/system_prompts_leaks | JavaScript | Leaked system prompts of ChatGPT, Claude, Gemini and more. The hidden system prompt of every popular chatbot, in full, every version since May 2025. Also Anthropic Claude Code, OpenAI Codex, Google Antigravity, xAI Grok, Meta Muse, Moonshot Kimi, Alibaba Qwen, Z.ai GLM ZCode, MiniMax, Cursor, Perplexity, DeepSeek and 30+ others. Updated daily.
+cheaper-inference/OmniRoute | TypeScript | ~11.8B free tokens a month. 541 providers, 78 with free access. 311 free models. One OpenAI-compatible endpoint. Smart routing, quota-aware fallback, caching, token compression, encrypted keys. Free and open source (MIT). Works with Claude Code, Codex, Cursor, Cline and Copilot.
+PINTO0309/PINTO_model_zoo | Python | A repository for storing models that have been inter-converted between various frameworks. Supported frameworks are TensorFlow, PyTorch, ONNX, OpenVINO, TFJS, TFTRT, TensorFlowLite (Float32/16/INT8), EdgeTPU, CoreML.
+github/spec-kit | Python | 💫 Toolkit to help you get started with SDD or any other process!
+savvatsekmes/MycoClimate_Git | C++ | MycoClimate is a user-friendly, automated mushroom growing chamber designed for hobbyists and home growers. It controls humidity, temperature, CO2 levels, and lighting to provide an optimal microclimate for mushroom cultivation.
+anthropics/claude-cookbooks | Jupyter Notebook | A collection of notebooks/recipes showcasing some fun and effective ways of using Claude.
+Twarner491/AvianVisitors | JavaScript | A live bird collage from your window.
+microsoft/Biodiversity | HTML | Microsoft AI for Good Lab biodiversity hub: project catalogue, documentation and navigation for conservation AI, SPARROW and MegaDetector.
+dorianborian/sesame-robot | C | An open and affordable mini quadruped robot based on ESP32.
+tommyothen/spotify-matrix-display | Python | 🎧 Display Spotify album art on a 64x64 RGB LED matrix using a Raspberry Pi.
+korraitech/PyStamps | Python | Python implementation of StaMPS
+40rbidd3n/Hydro0x01 | TypeScript | Secure, production-grade IoT hydroponic automation system with ESP32, MQTT telemetry, and real-time dashboard
+cporter202/API-mega-list | JavaScript | This GitHub repo is a powerhouse collection of APIs you can start using immediately to build everything from simple automations to full-scale applications. One of the most valuable API lists on GitHub—period. 💪
+jihe520/MathModelAgent | TeX | 🤖📐专为数学建模设计的 Agent & skills ,自动完成数学建模，生成一份完整的可以直接提交的论文。 An Agent Designed for Mathematical Modeling ,Automatically complete mathmodel and generate a complete paper ready for submission.
