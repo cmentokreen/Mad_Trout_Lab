@@ -238,7 +238,7 @@ def draw_editorial_callout(overlay: Image.Image, x: int, y: int, title: str, sub
     draw.text((tx, by + pad_y - tb[1]), title, font=f_title, fill=(246, 249, 250, int(246 * alpha)))
     draw.text((tx, by + pad_y + th + gap - sb[1]), subtitle, font=f_sub, fill=(212, 226, 230, int(218 * alpha)))
 
-def draw_map_pin(draw: ImageDraw.ImageDraw, x: float, y: float, label: str, sublabel: str, accent_rgb, alpha: float, side: str, s: float, body: float = 1.0):
+def draw_map_pin(draw: ImageDraw.ImageDraw, x: float, y: float, label: str, sublabel: str, accent_rgb, alpha: float, side: str, s: float, body: float = 1.0, behind=None):
     """Pin vectorial minimalista estilo mapa científico/documental (reemplaza emojis toscos)."""
     if alpha <= 0.02:
         return
@@ -281,6 +281,11 @@ def draw_map_pin(draw: ImageDraw.ImageDraw, x: float, y: float, label: str, subl
 
     bx = int(lx2) if side == "right" else int(lx2 - bw)
     by = int(ly1 - bh / 2)
+    if behind:
+        # Distancia de la mosca a la caja: dentro (o a < 36 px) queda al 25 %, desde 96 px opaca
+        dist = math.hypot(max(bx - behind[0], 0, behind[0] - bx - bw), max(by - behind[1], 0, behind[1] - by - bh))
+        see = lerp(0.25, 1.0, smoothstep(36 * s, 96 * s, dist))
+        alpha, a_main, a_bg = alpha * see, int(a_main * see), int(a_bg * see)
     draw.rounded_rectangle([bx, by, bx + bw, by + bh], radius=max(4, int(round(6 * s))), fill=(6, 14, 18, a_bg), outline=(*accent_rgb, int(115 * alpha)), width=1)
     draw.text((bx + pad_x, by + pad_y - bb1[1]), label, font=f1, fill=(246, 249, 250, a_main))
     draw.text((bx + pad_x, by + pad_y + th1 + gap - bb2[1]), sublabel, font=f2, fill=(*accent_rgb, int(230 * alpha)))
@@ -535,15 +540,12 @@ def composite_frame(job):
         pin_boulder_a = s2_env * smoothstep(s1_end + 0.35, s1_end + 0.90, t) * (1.0 - 0.45 * smoothstep(EV["mend_start"], EV["mend_peak"], t))
         draw_map_pin(udraw, *((rx(0.68), ry(0.375)) if is_v else (rx(0.61), ry(0.45))), "BOULDER", "Velocity Shelter", (232, 206, 140), pin_boulder_a, "left", s)
 
-        pin_lie_a = s2_env * smoothstep(s1_end + 0.95, s1_end + 1.50, t)
-        draw_map_pin(udraw, *((rx(0.72), ry(0.47)) if is_v else (rx(0.73), ry(0.56))), "HOLDING LIE", "0.4 m/s · Low Energy · illustrative", (112, 230, 186), pin_lie_a, "left", s,
-                     body=1.0 - smoothstep(EV["mend_start"], EV["mend_start"] + 0.35, t))
-
         # Cartela de hidráulica (Beat 2)
         hyd_card_a = s2_env * smoothstep(s1_end + 0.25, s1_end + 0.70, t) * (1.0 - smoothstep(EV["cast_start"] - 0.2, EV["cast_start"] + 0.2, t))
         draw_editorial_callout(ui_layer, w // 2, top_y, "RIVER HYDRAULICS", "Thalweg 1.8 m/s  ·  Shear Zone Δv = 1.4 m/s  ·  illustrative", (125, 218, 248), hyd_card_a, is_v, s)
 
         # B. Caña realista + Lance de 6.2 m + Drag + Mend + Dead Drift
+        fly_behind = None
         cast_vis = s2_env * smoothstep(EV["cast_start"] - 0.05, EV["cast_start"] + 0.35, t)
         if cast_vis > 0.02:
             drag_amt = smoothstep(EV["fly_drop"] + 0.35, EV["drag_peak"], t) if t < EV["mend_start"] else 0.0
@@ -568,9 +570,10 @@ def composite_frame(job):
             else:
                 prog = clamp((t - EV["mend_start"]) / max(0.5, s2_end - EV["mend_start"]), 0.0, 1.0)
                 fly_u = 0.73
-                fly_v = lerp(0.35, 0.555, prog)
+                fly_v = lerp(0.35, 0.47 if is_v else 0.555, prog)
 
             fly_x, fly_y = rx(fly_u), ry(fly_v)
+            fly_behind = (fly_x, fly_y)
 
             mend_flick = math.sin(clamp((t - EV["mend_start"]) / max(0.2, EV["mend_peak"] - EV["mend_start"]), 0.0, 1.0) * math.pi)
             rod_base = (rx(-0.02), ry(0.80))
@@ -663,6 +666,12 @@ def composite_frame(job):
 
             dd_card_a = cast_vis * smoothstep(EV["dead_drift_start"], EV["dead_drift_start"] + 0.35, t)
             draw_editorial_callout(ui_layer, w // 2, top_y, "DEAD DRIFT", "Zero tension · Matching the 0.4 m/s pocket · illustrative", (108, 232, 184), dd_card_a, is_v, s)
+
+        # Pin HOLDING LIE
+        pin_lie_a = s2_env * smoothstep(s1_end + 0.95, s1_end + 1.50, t)
+        draw_map_pin(udraw, *((rx(0.72), ry(0.47)) if is_v else (rx(0.73), ry(0.56))), "HOLDING LIE", "0.4 m/s · Low Energy · illustrative", (112, 230, 186), pin_lie_a, "left", s,
+                     body=1.0 - smoothstep(EV["mend_start"], EV["mend_start"] + 0.35, t),
+                     behind=fly_behind if is_v else None)
 
     # ==========================================================
     # SHOT 3: SUBACUÁTICO INMERSIVO — TRUCHA REAL ASCENDIENDO
